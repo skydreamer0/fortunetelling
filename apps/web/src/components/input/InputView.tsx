@@ -1,7 +1,7 @@
 /** Landing / intake page: introduction, mode switch, form and recent queries. */
 
 import { useState } from 'react';
-import { calendarLabel, placeLabel, timeLabel } from '../../model/birthInput';
+import { calendarLabel, conventionLabel, placeLabel, timeLabel } from '../../model/birthInput';
 import type { RecentQuery } from '../../lib/store';
 import type { BirthInput } from '../../model/types';
 import { BirthForm, EXAMPLE_INPUT } from './BirthForm';
@@ -85,12 +85,14 @@ export function InputView({ mode, onModeChange, lastInput, lastPair, recent, onA
             <ul className="recent__list">
               {recent.map(item => {
                 const input = item.input;
+                const nonDefault = input.useTrueSolarTime === false || input.ziHourConvention === 'early';
                 return (
                   <li key={item.fingerprint}>
                     <button type="button" className="recent__item" onClick={() => load(input)}>
                       <span className="recent__name">{input.name || `${input.gender === 'female' ? '女' : '男'}命`}</span>
                       <span className="recent__meta">
-                        {[calendarLabel(input), timeLabel(input), placeLabel(input)].filter(Boolean).join('　')}
+                        {[calendarLabel(input), timeLabel(input), placeLabel(input),
+                          nonDefault && conventionLabel(input)].filter(Boolean).join('　')}
                       </span>
                     </button>
                   </li>

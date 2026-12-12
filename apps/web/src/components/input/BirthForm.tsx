@@ -16,14 +16,14 @@ export const EXAMPLE_INPUT: BirthInput = {
 const ACCURACY_HINTS: Record<TimeAccuracy, string> = {
   exact: '依出生紀錄上的時刻排盤。',
   approx15m: '以填寫時刻前後 15 分鐘檢查交界。',
-  approx1h: '只知時辰：以時辰中點前後 1 小時檢查候選盤。',
+  approx1h: '以時辰中點前後各約1小時檢查候選盤。',
   unknown: '時間未知，不推定出生時刻。',
 };
 
 /** Explicitly choosing clock accuracy requires entering a clock. Clearing one restores slot mode. */
 export function submittedInput(state: BirthFormState): BirthInput {
   if (!state.clock && (state.accuracy === 'exact' || state.accuracy === 'approx15m')) {
-    throw new Error('請填寫出生時刻，或改選「約1小時」或「不知道」。');
+    throw new Error('請填寫出生時刻，或改選「只知時辰」或「不知道」。');
   }
   if (state.accuracy === 'approx1h' && !state.time.timeKnown) throw new Error('請選擇出生時辰。');
   return formToInput(state);

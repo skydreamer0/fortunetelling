@@ -97,7 +97,7 @@ export function ShichenPicker({ name, hour, pending, timeKnown, onChange }: Shic
 export const TIME_ACCURACY_OPTIONS: { value: TimeAccuracy; label: string }[] = [
   { value: 'exact', label: '精確' },
   { value: 'approx15m', label: '約15分' },
-  { value: 'approx1h', label: '約1小時' },
+  { value: 'approx1h', label: '只知時辰' },
   { value: 'unknown', label: '不知道' },
 ];
 
