@@ -74,8 +74,15 @@ export function chartCandidates(snapshot: Snapshot): Comparison[] {
 export function proposedTime(replay: NonNullable<Report['replay']>, clock: string) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(clock)) throw new Error('請輸入有效的候選時間。');
   const [hour, minute] = clock.split(':').map(Number);
-  const [year, month, day] = replay.snapshot.identity.input.date.split('-').map(Number);
-  return { ...replay.spec.source.input, year, month, day, hour, minute, timeKnown: true as const, timeAccuracy: 'exact' as const };
+  const { input, settings } = replay.snapshot.identity;
+  const [year, month, day] = input.date.split('-').map(Number);
+  const source = replay.spec.source.input;
+  return {
+    ...source, year, month, day, hour, minute, timeKnown: true as const, timeAccuracy: 'exact' as const,
+    gender: input.gender, name: input.name,
+    birthplace: { label: source.birthplace?.label ?? source.cityId ?? '候選盤', lat: input.lat, lng: input.lng, timezone: input.timezone },
+    useTrueSolarTime: settings.bazi.clock === 'trueSolar', ziHourConvention: settings.bazi.ziHourConvention,
+  };
 }
 
 export function compareChosenTimes(a: Snapshot, b: Snapshot, first: string, second: string): Comparison[] {

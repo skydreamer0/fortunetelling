@@ -1,7 +1,7 @@
 /** Report page: title block, sticky chapter index and the chapters. */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cityById, cityLabel } from '../../lib/cities';
+import { calendarLabel, conventionLabel, placeLabel, timeLabel } from '../../model/birthInput';
 import { birthLabel, notices } from '../../model/selectors';
 import { sourceEvidence } from '../../model/sourceEvidence';
 import { ReportEvidenceContext } from '../ui/primitives';
@@ -78,8 +78,10 @@ export function ReportView({ report, onBack }: { report: Report; onBack: () => v
   const evidence = useMemo(() => sourceEvidence(report), [report]);
   const navRef = useRef<HTMLElement>(null);
   const { date, time } = birthLabel(report.input);
-  const { unavailable, warnings, timeZone } = notices(report);
-  const city = cityById(report.input.cityId);
+  const { unavailable, warnings, timeZone: historicalZone } = notices(report);
+  const timeZone = [historicalZone, report.timeNotice].filter(Boolean).join('；');
+  const { intake } = report;
+  const place = placeLabel(intake ?? report.input);
 
   // Keep the active chapter visible in the horizontally scrolling mobile index.
   useEffect(() => {
@@ -101,10 +103,11 @@ export function ReportView({ report, onBack }: { report: Report; onBack: () => v
         <p className="eyebrow">命書</p>
         <h1 className="report__title">{report.input.name || `${report.input.gender === 'female' ? '女' : '男'}命`}</h1>
         <p className="report__meta">
-          <span>{report.input.calendarType === 'lunar' ? '農曆輸入・' : ''}國曆 {date}</span>
-          <span>{time}</span>
+          <span>{intake ? calendarLabel(intake) : `國曆 ${date}`}</span>
+          <span>{intake ? timeLabel(intake) : time}</span>
           <span>{report.input.gender === 'female' ? '女' : '男'}</span>
-          {city && <span>{cityLabel(city)}</span>}
+          {place && <span>{place}</span>}
+          {intake?.timeKnown && <span>{conventionLabel(intake)}</span>}
           <span>基準日 {report.asOf}</span>
         </p>
       </header>

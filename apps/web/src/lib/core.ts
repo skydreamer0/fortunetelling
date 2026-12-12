@@ -5,14 +5,53 @@ import type { BirthInput, CompatibilityResult, LunarInput, Report } from '../mod
 
 type YMD = { year: number; month: number; day: number };
 
-export const analyze = (input: BirthInput): Report => core.analyzeReplayReport(input) as unknown as Report;
+/**
+ * Keep presentation metadata separate from Report8.input. The latter is a strict
+ * legacy replay anchor; appending web fields there breaks questions and backtests.
+ * Use the effective clock, location and settings, not current UI defaults.
+ */
+function recordedInput(input: BirthInput, spec: core.CalculationSpec): BirthInput {
+  const { input: effective, settings } = spec.identity;
+  const { cityId, birthplace } = spec.source.input;
+  const city = cityId ? core.findCity(cityId) : null;
+  const [year, month, day] = effective.date.split('-').map(Number);
+  const [hour, minute] = effective.time?.split(':').map(Number) ?? [12, 0];
+  const lunar = input.calendarType === 'lunar' ? input.lunarInput : undefined;
+  if (lunar && core.lunarToSolarDate(lunar).iso !== effective.date) throw new Error('農曆與國曆日期不一致，請重新確認。');
+  const label = birthplace?.label ?? (city ? core.cityToBirthplace(city).label : core.DEFAULT_BIRTHPLACE.label);
+  return {
+    name: effective.name, gender: effective.gender, year, month, day, hour, minute,
+    timeKnown: effective.time !== null, timeAccuracy: effective.timeAccuracy,
+    calendarType: input.calendarType,
+    ...(lunar ? { lunarInput: { year: lunar.year, month: lunar.month, day: lunar.day, isLeap: lunar.isLeap } } : {}),
+    ...(city && city.lat === effective.lat && city.lng === effective.lng && city.timezone === effective.timezone
+      ? { cityId: city.id } : {}),
+    birthplace: { label, lat: effective.lat, lng: effective.lng, timezone: effective.timezone },
+    useTrueSolarTime: settings.bazi.clock === 'trueSolar', ziHourConvention: settings.bazi.ziHourConvention,
+  };
+}
+
+export function analyze(input: BirthInput): Report {
+  const report = core.analyzeReplayReport(input);
+  const dst = report.timeContext.flags.find(flag => flag.code === 'dst_gap' || flag.code === 'dst_overlap');
+  // Preserve the object identity of the live, snapshot-bound replay session.
+  return Object.assign(report, {
+    intake: recordedInput(input, report.replay.spec), ...(dst ? { timeNotice: dst.detail } : {}),
+  }) as unknown as Report;
+}
 
 /** Reuse the current replay path for an in-memory birth-time hypothesis. */
 export const birthTimeSnapshot = (input: Parameters<typeof core.analyzeReplayReport>[0], asOf: string) =>
   core.analyzeReplayReport(input, { asOf }).replay.snapshot;
 
-export const analyzeCompatibility = (first: BirthInput, second: BirthInput): CompatibilityResult =>
-  core.analyzeCompatibility(first, second) as unknown as CompatibilityResult;
+export function analyzeCompatibility(first: BirthInput, second: BirthInput): CompatibilityResult {
+  // Compatibility v1 only echoes legacy birth fields. Resolve the same two
+  // specs for display without building two additional reports or natal charts.
+  const result = core.analyzeCompatibility(first, second) as unknown as CompatibilityResult;
+  result.people[0].input = { ...result.people[0].input, ...recordedInput(first, core.createCalculationSpec(first)) };
+  result.people[1].input = { ...result.people[1].input, ...recordedInput(second, core.createCalculationSpec(second)) };
+  return result;
+}
 
 export { createReportReplaySession } from '@fortune/core';
 export type { ReportCalculation, ReplayReport } from '@fortune/core';

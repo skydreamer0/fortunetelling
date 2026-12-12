@@ -128,7 +128,7 @@ export function App() {
   async function onAnalyze(input: BirthInput) {
     const report = await run('排盤中', 420, core => core.analyze(input), loadReportView);
     if (!report) return;
-    store.save(input, { asOf: report.asOf });
+    store.save(report.intake ?? input, { asOf: report.asOf });
     setRecent(store.getRecent());
     show({ kind: 'report', report });
   }
@@ -136,7 +136,7 @@ export function App() {
   async function onCompare(first: BirthInput, second: BirthInput) {
     const result = await run('合盤中', 420, core => core.analyzeCompatibility(first, second), loadCompatReport);
     if (!result) return;
-    store.saveCompatibility(first, second);
+    store.saveCompatibility(result.people[0].input, result.people[1].input);
     show({ kind: 'compat', result });
   }
 

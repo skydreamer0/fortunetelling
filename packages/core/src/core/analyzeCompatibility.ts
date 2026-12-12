@@ -130,13 +130,17 @@ function buildMingGua(first: ComparisonReport, second: ComparisonReport) {
   };
 }
 
-function personSummary(report: ComparisonReport, label: string) {
+function personSummary(report: ComparisonReport & Pick<Report, 'timeContext'>, label: string) {
+  // Do not recompute a time context or expose a complete chart for a pair.
+  // These are the two wall-clock resolutions that require confirmation.
+  const dst = report.timeContext?.flags.find(flag => flag.code === 'dst_gap' || flag.code === 'dst_overlap');
   const lifePath: number | null = (component(report, 'numerology', 'lifePath')?.value as ComparisonLifePath | null | undefined)?.number ?? null;
   const gua = (component(report, 'minggua', 'mingGua')?.value as ComparisonGua | null | undefined) ?? null;
   return {
     label,
     name: report.input.name || label,
     input: report.input,
+    ...(dst ? { timeNotice: dst.detail } : {}),
     lifePath,
     mingGua: gua ? `${gua.name}卦 · ${gua.groupName}` : null,
   };
