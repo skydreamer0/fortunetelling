@@ -1,6 +1,6 @@
 /** Two-person comparison: shared element distribution, numerology and 八宅 grouping. */
 
-import { shichenLabel } from '../input/fields';
+import { calendarLabel, conventionLabel, placeLabel, timeLabel } from '../../model/birthInput';
 import type { CompatibilityResult } from '../../model/types';
 import { Radar, niceMax } from '../ui/Radar';
 import { Section } from '../ui/primitives';
@@ -28,8 +28,12 @@ export function CompatReport({ result, onBack }: { result: CompatibilityResult; 
             <div>
               <p className="couple__name">{person.name}</p>
               <p className="couple__meta">
-                {`${person.input.year}.${String(person.input.month).padStart(2, '0')}.${String(person.input.day).padStart(2, '0')}　${person.input.timeKnown === false ? '時辰不確定' : shichenLabel(person.input.hour)}`}
+                {calendarLabel(person.input)}　{timeLabel(person.input)}
               </p>
+              <p className="couple__meta">
+                {placeLabel(person.input)}　{person.input.timeKnown && conventionLabel(person.input)}
+              </p>
+              {person.timeNotice && <p className="notice" role="note"><strong>出生時區</strong>{person.timeNotice}</p>}
             </div>
             <dl className="couple__facts">
               <div><dt>生命靈數</dt><dd>{person.lifePath ?? '—'}</dd></div>
@@ -38,6 +42,10 @@ export function CompatReport({ result, onBack }: { result: CompatibilityResult; 
           </div>
         ))}
       </div>
+
+      {result.people.some(({ input }) => input.timeAccuracy === 'approx1h' || input.timeAccuracy === 'approx15m') && (
+        <p className="footnote">合盤只比較主盤。出生時刻有誤差時，可在單人命盤查看交界候選盤的差異。</p>
+      )}
 
       <Section id="cp-summary" index="壹" title="互補與提醒">
         <div className="duo">

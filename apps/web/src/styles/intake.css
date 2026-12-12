@@ -202,9 +202,9 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .shichen__unknown input { accent-color: var(--zhu); }
 
 /* Clock time + accuracy, birthplace. */
-.ledger__time { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-.ledger__time .segmented__track { display: grid; grid-template-columns: repeat(4, auto); }
-.ledger__time .segmented__option span { min-width: 0; padding: 0.45rem 0.75rem; letter-spacing: 0.05em; text-indent: 0; white-space: nowrap; }
+.ledger__time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 1rem; align-items: start; }
+.ledger__time .segmented__track { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ledger__time .segmented__option span { min-width: 0; padding: 0.6rem 0.1rem; font-size: var(--text-sm); letter-spacing: 0.05em; text-indent: 0; white-space: nowrap; }
 
 .city { display: grid; gap: 0.4rem; }
 .city__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1rem; align-items: end; }
@@ -218,8 +218,16 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 
 /* ── Two-person form ──────────────────────────────────── */
 
-.pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.25rem; align-items: start; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .pair__person { display: grid; gap: 1.1rem; }
+.pair .ledger__time, .pair .ledger__date, .pair .city__row { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.pair .ledger__time .segmented__track { grid-template-columns: 1fr 1fr; }
+.pair .ledger__time .segmented__track .segmented__option:nth-child(odd) span { border-left: 0; }
+.pair .ledger__time .segmented__track .segmented__option:nth-child(n+3) span { border-top: 1px solid var(--rule-strong); }
+.pair .input, .pair .field, .lunar__part, .lunar__part .input { min-width: 0; }
+.pair .lunar__row { grid-template-columns: 1.45fr 1fr 1fr; gap: 0.2rem; }
+.pair .lunar__part { gap: 0.15rem; }
+.pair .lunar__part .input { font-size: var(--text-md); }
 .pair__legend {
   display: flex;
   align-items: center;
@@ -266,8 +274,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   transition: background 0.15s var(--ease), padding 0.15s var(--ease);
 }
 .recent__item:hover { background: var(--paper-sunk); padding-left: 0.6rem; }
-.recent__name { font-weight: 500; }
-.recent__meta { font-family: var(--font-numeral); color: var(--ink-3); letter-spacing: 0.05em; }
+.recent__name { font-weight: 500; overflow-wrap: anywhere; }
+.recent__meta { overflow-wrap: anywhere; font-family: var(--font-numeral); color: var(--ink-3); letter-spacing: 0.05em; }
 
 @media (max-width: 860px) {
   .intake { grid-template-columns: 1fr; gap: 2rem; }
@@ -275,6 +283,10 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
   .intake__title { margin: 0.5rem 0 1rem; }
   .intake__systems { display: none; }
   .intake__privacy { margin-top: 1rem; }
+}
+
+@media (max-width: 380px) {
+  .ledger__time .segmented__option span { font-size: var(--text-xs); padding-inline: 0; letter-spacing: 0; }
 }
 
 @media (max-width: 560px) {

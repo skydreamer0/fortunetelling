@@ -28,6 +28,7 @@
   color: var(--ink-3);
   font-size: var(--text-sm);
 }
+.report__meta span, .couple__person { overflow-wrap: anywhere; }
 .report__meta span + span::before { content: '・'; margin: 0 0.35rem; color: var(--rule-strong); }
 
 /* Sticky chapter index. */

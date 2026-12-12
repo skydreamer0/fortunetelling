@@ -4,25 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { cityById, cityLabel, searchCities, type City } from '../../lib/cities';
 import type { TimeAccuracy } from '../../model/types';
 
-export const SHICHEN: { hour: number; name: string; range: string }[] = [
-  { hour: 0, name: '子', range: '23–01' }, { hour: 2, name: '丑', range: '01–03' },
-  { hour: 4, name: '寅', range: '03–05' }, { hour: 6, name: '卯', range: '05–07' },
-  { hour: 8, name: '辰', range: '07–09' }, { hour: 10, name: '巳', range: '09–11' },
-  { hour: 12, name: '午', range: '11–13' }, { hour: 14, name: '未', range: '13–15' },
-  { hour: 16, name: '申', range: '15–17' }, { hour: 18, name: '酉', range: '17–19' },
-  { hour: 20, name: '戌', range: '19–21' }, { hour: 22, name: '亥', range: '21–23' },
-];
-
-/** Map any clock hour to the representative hour of its 時辰. */
-export function representativeHour(hour = 12): number {
-  if (hour >= 23 || hour < 1) return 0;
-  return Math.floor((hour + 1) / 2) * 2;
-}
-
-export function shichenLabel(hour: number): string {
-  const item = SHICHEN.find(entry => entry.hour === representativeHour(hour));
-  return item ? `${item.name}時` : '';
-}
+import { SHICHEN, representativeHour } from '../../model/birthInput';
+export { SHICHEN, representativeHour, shichenLabel } from '../../model/birthInput';
 
 interface SegmentedProps<T extends string> {
   legend: string;
@@ -69,12 +52,13 @@ export function Field({ label, htmlFor, hint, children }: { label: string; htmlF
 interface ShichenPickerProps {
   name: string;
   hour: number;
+  pending?: boolean;
   timeKnown: boolean;
   onChange: (next: { hour: number; timeKnown: boolean }) => void;
 }
 
 /** Twelve 時辰 as a 6×2 (desktop) / 4×3 (mobile) grid plus an "unknown" option. */
-export function ShichenPicker({ name, hour, timeKnown, onChange }: ShichenPickerProps) {
+export function ShichenPicker({ name, hour, pending, timeKnown, onChange }: ShichenPickerProps) {
   const selected = representativeHour(hour);
   return (
     <fieldset className="shichen">
@@ -86,6 +70,7 @@ export function ShichenPicker({ name, hour, timeKnown, onChange }: ShichenPicker
               type="radio"
               name={name}
               checked={timeKnown && selected === item.hour}
+              onClick={() => { if (timeKnown && selected === item.hour) onChange({ hour: item.hour, timeKnown: true }); }}
               onChange={() => onChange({ hour: item.hour, timeKnown: true })}
             />
             <span className="shichen__name">{item.name}</span>
@@ -97,12 +82,12 @@ export function ShichenPicker({ name, hour, timeKnown, onChange }: ShichenPicker
         <input
           type="radio"
           name={name}
-          checked={!timeKnown}
+          checked={!pending && !timeKnown}
           onChange={() => onChange({ hour, timeKnown: false })}
         />
         <span>不確定出生時辰</span>
       </label>
-      {!timeKnown && (
+      {!pending && !timeKnown && (
         <p className="field__hint">仍會計算生命靈數、馬雅曆與八宅命卦；八字與紫微需要時辰，會標示為未計算。</p>
       )}
     </fieldset>
@@ -122,6 +107,7 @@ const degrees = (value: number, positive: string, negative: string) =>
 interface CityPickerProps {
   id: string;
   value: string;
+  saved?: import('../../model/types').BirthInput['birthplace'];
   onChange: (cityId: string) => void;
 }
 
@@ -130,7 +116,7 @@ interface CityPickerProps {
  * Typing picks the first match when the current city no longer matches, so
  * 「台南」 or 「tokyo」 alone is enough; the select stays usable without typing.
  */
-export function CityPicker({ id, value, onChange }: CityPickerProps) {
+export function CityPicker({ id, value, saved, onChange }: CityPickerProps) {
   const [query, setQuery] = useState('');
   const results = searchCities(query);
   const selected = cityById(value);
@@ -154,6 +140,7 @@ export function CityPicker({ id, value, onChange }: CityPickerProps) {
         <input type="search" className="input city__search" value={query} onChange={event => search(event.target.value)}
           placeholder="搜尋：台南、Tokyo…" aria-label="搜尋出生城市（中文或英文）" aria-controls={id} autoComplete="off" />
         <select id={id} className="input city__select" value={value} onChange={event => onChange(event.target.value)} aria-label="出生城市">
+          {!value && saved && <option value="">{saved.label}（原紀錄）</option>}
           {taiwan.length > 0 && (
             <optgroup label="台灣">
               {taiwan.map(city => <option key={city.id} value={city.id}>{cityLabel(city)}</option>)}
@@ -172,7 +159,7 @@ export function CityPicker({ id, value, onChange }: CityPickerProps) {
       <p className="field__hint">
         {selected
           ? `${selected.nameZh}・${selected.nameEn}・${degrees(selected.lng, 'E', 'W')} ${degrees(selected.lat, 'N', 'S')}・${selected.timezone}。`
-          : ''}
+          : saved ? `${saved.label}・${saved.timezone}。` : ''}
         出生地決定時區與經度；找不到時選最近的城市即可。
       </p>
     </fieldset>

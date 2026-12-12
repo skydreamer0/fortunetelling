@@ -34,6 +34,10 @@ export interface BirthInput {
   lunarInput?: LunarInput;
   /** Birthplace city id from the core city table (`CITIES`); read by analyze v4, ignored by v3. */
   cityId?: string;
+  /** Keep the actual location and conventions on a stored query, including non-default choices. */
+  birthplace?: import('@fortune/core').Birthplace;
+  useTrueSolarTime?: boolean;
+  ziHourConvention?: 'early' | 'late';
   /** Birth-time precision; read by analyze v4, ignored by v3. */
   timeAccuracy?: TimeAccuracy;
 }
@@ -157,6 +161,9 @@ export interface LayerDefinition {
 }
 
 export interface Report {
+  /** Web-only source presentation. Never replace Report8.input: it is a strict replay anchor. */
+  intake?: BirthInput;
+  timeNotice?: string;
   /** Report8 scoped current-build replay; older reports have neither field. */
   calculation?: import('@fortune/core').ReportCalculation;
   replay?: import('@fortune/core').ReplayReport['replay'];
@@ -206,6 +213,7 @@ export interface CompatibilityPerson {
   label: string;
   name: string;
   input: BirthInput;
+  timeNotice?: string;
   lifePath: number | null;
   mingGua: string | null;
 }
